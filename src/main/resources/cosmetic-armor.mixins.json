@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "com.ericsson.cosmeticarmor.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [],
+	"server": [
+		"ExampleMixin",
+		"EquipmentPacketMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
