@@ -5,6 +5,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
@@ -19,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class WardrobeMenu extends ChestMenu {
+	private static final List<EquipmentSlot> ARMOR_SLOTS = List.of(
+		EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 	public WardrobeMenu(int id, Inventory inventory, Player owner) {
 		super(MenuType.GENERIC_9x3, id, inventory, new SimpleContainer(27), 3);
 		refresh(owner instanceof ServerPlayer serverPlayer ? WardrobeService.get(serverPlayer) : new WardrobeState());
@@ -33,11 +36,14 @@ public final class WardrobeMenu extends ChestMenu {
 		for (int i = 0; i < WardrobeState.SET_COUNT; i++) {
 			container.setItem(i, button(i, state));
 		}
-		container.setItem(18, control(Items.NETHER_STAR, "Active set: "
+		for (int i = 0; i < ARMOR_SLOTS.size(); i++) {
+			container.setItem(18 + i, visibilityControl(ARMOR_SLOTS.get(i), state));
+		}
+		container.setItem(22, control(Items.NETHER_STAR, "Active set: "
 			+ (state.hasActiveSet() ? state.activeSet() + 1 : "off")));
-		container.setItem(19, control(Items.BARRIER, "Turn cosmetics off"));
-		container.setItem(20, control(Items.BOOK, "Save with /wardrobe save <1-18>"));
-		for (int i = 21; i < 27; i++) {
+		container.setItem(23, control(Items.BARRIER, "Turn cosmetics off"));
+		container.setItem(24, control(Items.BOOK, "Save with /wardrobe save <1-18>"));
+		for (int i = 25; i < 27; i++) {
 			container.setItem(i, control(Items.GLASS_PANE, " "));
 		}
 		broadcastFullState();
@@ -61,14 +67,25 @@ public final class WardrobeMenu extends ChestMenu {
 	@Override
 	public void clicked(int slotId, int button, ContainerInput input, Player player) {
 		if (!(player instanceof ServerPlayer serverPlayer)
-			|| input != ContainerInput.PICKUP && input != ContainerInput.QUICK_MOVE) {
+			|| serverPlayer.containerMenu != this
+			|| input != ContainerInput.PICKUP || button != 0) {
 			return;
 		}
 		if (slotId >= 0 && slotId < WardrobeState.SET_COUNT) {
 			WardrobeService.select(serverPlayer, slotId);
 			serverPlayer.sendSystemMessage(Component.literal("Wardrobe set " + (slotId + 1) + " equipped."));
 			refresh(serverPlayer);
-		} else if (slotId == 19) {
+		} else if (slotId >= 18 && slotId < 22) {
+			EquipmentSlot slot = ARMOR_SLOTS.get(slotId - 18);
+			if (!WardrobeService.toggleHidden(serverPlayer, slot)) {
+				serverPlayer.sendSystemMessage(Component.translatable("cosmetic_armor.visibility.select_set"));
+				return;
+			}
+			boolean hidden = WardrobeService.get(serverPlayer).isHidden(slot);
+			serverPlayer.sendSystemMessage(Component.translatable(
+				"cosmetic_armor.visibility.changed", piece(slot), status(hidden)));
+			refresh(serverPlayer);
+		} else if (slotId == 23) {
 			WardrobeService.off(serverPlayer);
 			serverPlayer.sendSystemMessage(Component.literal("Cosmetic armor turned off."));
 			refresh(serverPlayer);
@@ -88,6 +105,45 @@ public final class WardrobeMenu extends ChestMenu {
 		lore.add(Component.literal(set.feet().isEmpty() ? "Feet: empty" : "Feet: saved"));
 		icon.set(DataComponents.LORE, new ItemLore(lore));
 		return icon;
+	}
+
+	private static ItemStack visibilityControl(EquipmentSlot slot, WardrobeState state) {
+		boolean active = state.hasActiveSet();
+		boolean hidden = state.isHidden(slot);
+		ItemStack cosmetic = active ? state.cosmetic(slot) : ItemStack.EMPTY;
+		ItemStack stack = (active ? (hidden ? Items.STAINED_GLASS_PANE.red() : Items.STAINED_GLASS_PANE.lime())
+			: Items.STAINED_GLASS_PANE.gray()).getDefaultInstance();
+		stack.set(DataComponents.CUSTOM_NAME, Component.translatable(
+			active ? "cosmetic_armor.visibility.name" : "cosmetic_armor.visibility.disabled_name",
+			piece(slot), status(hidden)));
+		List<Component> lore = new ArrayList<>();
+		if (!active) {
+			lore.add(Component.translatable("cosmetic_armor.visibility.select_set"));
+		} else {
+			lore.add(Component.translatable("cosmetic_armor.visibility.source",
+				Component.translatable(cosmetic.isEmpty()
+					? "cosmetic_armor.visibility.source.fallback"
+					: "cosmetic_armor.visibility.source.saved")));
+			lore.add(Component.translatable(hidden
+				? "cosmetic_armor.visibility.hidden_lore"
+				: "cosmetic_armor.visibility.shown_lore"));
+		}
+		stack.set(DataComponents.LORE, new ItemLore(lore));
+		return stack;
+	}
+
+	private static Component piece(EquipmentSlot slot) {
+		return Component.translatable("cosmetic_armor.piece." + switch (slot) {
+			case HEAD -> "head";
+			case CHEST -> "chest";
+			case LEGS -> "legs";
+			case FEET -> "feet";
+			default -> "unknown";
+		});
+	}
+
+	private static Component status(boolean hidden) {
+		return Component.translatable(hidden ? "cosmetic_armor.visibility.hidden" : "cosmetic_armor.visibility.shown");
 	}
 
 	private static ItemStack control(net.minecraft.world.item.Item item, String text) {

@@ -17,11 +17,13 @@ public final class WardrobeService {
 		if (!WardrobeState.validIndex(index)) {
 			return false;
 		}
+		WardrobeState.WardrobeSet previous = get(player).get(index);
 		WardrobeState.WardrobeSet set = new WardrobeState.WardrobeSet(
 			player.getItemBySlot(EquipmentSlot.HEAD),
 			player.getItemBySlot(EquipmentSlot.CHEST),
 			player.getItemBySlot(EquipmentSlot.LEGS),
-			player.getItemBySlot(EquipmentSlot.FEET));
+			player.getItemBySlot(EquipmentSlot.FEET),
+			previous.hiddenMask());
 		if (!set.isValid()) {
 			return false;
 		}
@@ -42,6 +44,18 @@ public final class WardrobeService {
 			return false;
 		}
 		set(player, get(player).clearSet(index));
+		return true;
+	}
+
+	public static boolean toggleHidden(ServerPlayer player, EquipmentSlot slot) {
+		if (slot == null || !slot.isArmor()) {
+			return false;
+		}
+		WardrobeState state = get(player);
+		if (!state.hasActiveSet()) {
+			return false;
+		}
+		set(player, state.withSet(state.activeSet(), state.get(state.activeSet()).toggleHidden(slot)));
 		return true;
 	}
 

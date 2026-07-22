@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -21,6 +22,23 @@ public final class WardrobeStateGameTest implements CustomTestMethodInvoker {
 		stack.setCount(2);
 		if (state.get(0).head().getCount() != 1 || state.sets().size() != WardrobeState.SET_COUNT) {
 			throw new AssertionError("wardrobe state did not copy or normalize data");
+		}
+		test.succeed();
+	}
+
+	@GameTest
+	public void hiddenPiecesToggleIndependently(GameTestHelper test) {
+		WardrobeState.WardrobeSet set = WardrobeState.WardrobeSet.empty();
+		EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+		for (int i = 0; i < slots.length; i++) {
+			WardrobeState.WardrobeSet toggled = set.toggleHidden(slots[i]);
+			if (!toggled.isHidden(slots[i]) || toggled.hiddenMask() != (1 << i)) {
+				throw new AssertionError("piece visibility toggle changed the wrong mask bit");
+			}
+		}
+		if (new WardrobeState.WardrobeSet(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, 0x40)
+			.hiddenMask() != 0) {
+			throw new AssertionError("unknown visibility bits were retained");
 		}
 		test.succeed();
 	}

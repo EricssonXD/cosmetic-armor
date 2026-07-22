@@ -31,11 +31,12 @@ public final class WardrobeIntegrityGameTest implements CustomTestMethodInvoker 
 	@GameTest
 	public void stateCodecRoundTrips(GameTestHelper test) {
 		WardrobeState state = new WardrobeState(List.of(new WardrobeState.WardrobeSet(
-			new ItemStack(Items.LEATHER_HELMET), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)), 0);
+			new ItemStack(Items.LEATHER_HELMET), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, 15)), 0);
 		var ops = RegistryOps.create(NbtOps.INSTANCE, test.getLevel().registryAccess());
 		Tag encoded = WardrobeState.CODEC.encodeStart(ops, state).getOrThrow();
 		WardrobeState decoded = WardrobeState.CODEC.parse(ops, encoded).getOrThrow();
-		if (decoded.activeSet() != 0 || decoded.get(0).head().getItem() != Items.LEATHER_HELMET) {
+		if (decoded.activeSet() != 0 || decoded.get(0).head().getItem() != Items.LEATHER_HELMET
+			|| decoded.get(0).hiddenMask() != 15) {
 			throw new AssertionError("wardrobe state did not round-trip");
 		}
 		test.succeed();

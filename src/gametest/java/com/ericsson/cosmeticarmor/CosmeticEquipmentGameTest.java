@@ -38,13 +38,26 @@ public final class CosmeticEquipmentGameTest implements CustomTestMethodInvoker 
 	}
 
 	@GameTest
-	public void emptyCosmeticSlotHidesRealArmor(GameTestHelper test) {
+	public void emptyCosmeticSlotFallsBackToRealArmor(GameTestHelper test) {
 		WardrobeState state = new WardrobeState(List.of(new WardrobeState.WardrobeSet(
 			ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)), 0);
+		ItemStack real = new ItemStack(Items.DIAMOND_HELMET);
+		List<Pair<EquipmentSlot, ItemStack>> rewritten = CosmeticEquipmentService.rewrite(
+			List.of(Pair.of(EquipmentSlot.HEAD, real)), state);
+		if (rewritten.getFirst().getSecond() != real) {
+			throw new AssertionError("empty cosmetic slot did not retain real armor");
+		}
+		test.succeed();
+	}
+
+	@GameTest
+	public void hiddenCosmeticSlotShowsSkin(GameTestHelper test) {
+		WardrobeState state = new WardrobeState(List.of(new WardrobeState.WardrobeSet(
+			new ItemStack(Items.LEATHER_HELMET), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, 1)), 0);
 		List<Pair<EquipmentSlot, ItemStack>> rewritten = CosmeticEquipmentService.rewrite(
 			List.of(Pair.of(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET))), state);
 		if (!rewritten.getFirst().getSecond().isEmpty()) {
-			throw new AssertionError("empty cosmetic slot retained real armor");
+			throw new AssertionError("hidden cosmetic slot retained armor");
 		}
 		test.succeed();
 	}

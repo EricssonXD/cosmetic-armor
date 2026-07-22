@@ -8,7 +8,9 @@ client mod or resource pack.
 - `/wardrobe` opens a vanilla `GENERIC_9x3` chest-style menu.
 - `/wardrobe save <1-18>` copies the currently worn vanilla armor into a set.
 - `/wardrobe clear <1-18>` removes a saved cosmetic copy.
-- `/wardrobe off` disables the active cosmetic set.
+- `/wardrobe off` disables the active cosmetic set while preserving its visibility choices.
+
+Each active set has independent helmet, chestplate, leggings, and boots visibility controls in the bottom row of the wardrobe. Green means shown: a saved cosmetic piece renders when present, otherwise the real armor is used as a fallback. Red means hidden: that piece is sent as empty equipment and the player's skin is shown. These choices persist per set across reconnects, lifecycle events, and server restarts. Clearing a set resets its choices to shown; saving over a set preserves them. Real armor and inventory remain authoritative and unchanged.
 
 The wardrobe has 18 fixed sets. Saved items are visual copies: real armor stays
 in the player's armor slots and continues to provide protection, enchantments,
@@ -28,7 +30,7 @@ Java 25.
 
 The wardrobe screen is a generic chest menu rather than a client-registered
 custom screen. Self-view behavior for fake equipment packets should be checked
-manually in a two-client test after U1; no resource pack is required.
+manually in first- and third-person during a two-client test; no resource pack is required.
 
 ## License
 

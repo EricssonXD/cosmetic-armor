@@ -33,9 +33,11 @@ public final class CosmeticEquipmentService {
 		for (Pair<EquipmentSlot, ItemStack> pair : equipment) {
 			EquipmentSlot slot = pair.getFirst();
 			ItemStack cosmetic = state.cosmetic(slot);
-			rewritten.add(cosmetic == null
-				? pair
-				: Pair.of(slot, cosmetic.copy()));
+			if (cosmetic == null || cosmetic.isEmpty() && !state.isHidden(slot)) {
+				rewritten.add(pair);
+			} else {
+				rewritten.add(Pair.of(slot, state.isHidden(slot) ? ItemStack.EMPTY : cosmetic.copy()));
+			}
 		}
 		return List.copyOf(rewritten);
 	}

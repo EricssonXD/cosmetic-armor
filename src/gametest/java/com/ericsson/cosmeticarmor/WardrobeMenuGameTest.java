@@ -23,6 +23,11 @@ public final class WardrobeMenuGameTest implements CustomTestMethodInvoker {
 			|| menu.getContainer().getItem(17).isEmpty()) {
 			throw new AssertionError("wardrobe did not use a populated generic 9x3 chest");
 		}
+		for (int slot = 18; slot < 22; slot++) {
+			if (!menu.getContainer().getItem(slot).getHoverName().getString().contains("Select a set first")) {
+				throw new AssertionError("inactive visibility control was not disabled");
+			}
+		}
 		if (!menu.quickMoveStack(player, 0).isEmpty() || menu.canDragTo(menu.getSlot(0))) {
 			throw new AssertionError("wardrobe display slots allowed item transfer");
 		}

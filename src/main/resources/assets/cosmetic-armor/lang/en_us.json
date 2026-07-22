@@ -1,0 +1,17 @@
+{
+  "cosmetic_armor.piece.head": "Helmet",
+  "cosmetic_armor.piece.chest": "Chestplate",
+  "cosmetic_armor.piece.legs": "Leggings",
+  "cosmetic_armor.piece.feet": "Boots",
+  "cosmetic_armor.visibility.name": "%s visibility: %s",
+  "cosmetic_armor.visibility.disabled_name": "%s visibility: Select a set first",
+  "cosmetic_armor.visibility.shown": "Shown",
+  "cosmetic_armor.visibility.hidden": "Hidden",
+  "cosmetic_armor.visibility.select_set": "Select a set first.",
+  "cosmetic_armor.visibility.source": "Render source: %s",
+  "cosmetic_armor.visibility.source.saved": "saved cosmetic armor",
+  "cosmetic_armor.visibility.source.fallback": "real armor fallback",
+  "cosmetic_armor.visibility.shown_lore": "Click to hide this piece and show skin.",
+  "cosmetic_armor.visibility.hidden_lore": "Skin shown; saved cosmetic armor is hidden.",
+  "cosmetic_armor.visibility.changed": "%s visibility: %s"
+}

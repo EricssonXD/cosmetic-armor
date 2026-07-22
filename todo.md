@@ -12,3 +12,7 @@ The implementation units U1-U5 are present and all 12 Fabric GameTests pass (`./
 - [ ] Verify self-view behavior in first/third person and document any 26.2 limitation
 - [ ] Verify no real-armor flash or stale cosmetics across join, respawn, dimension change, armor changes, disconnect/reconnect, and re-tracking
 - [ ] Mark the implementation plan `status: complete` after the manual checks pass
+
+## Planned follow-up
+
+- [ ] Implement `docs/plans/2026-07-22-001-feat-per-piece-cosmetic-visibility-plan.md`
